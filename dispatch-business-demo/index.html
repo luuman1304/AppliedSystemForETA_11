@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mô phỏng quyết định điều phối trong ca giao hàng từ dự báo ETA đã lưu.">
+  <title>Điều phối giao hàng · Demo nghiệp vụ</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="masthead"><div class="wrap bar">
+    <span class="brand"><span class="mark" aria-hidden="true">↗</span> Điều phối giao hàng</span>
+    <span class="mode">Mô phỏng ca giao</span>
+  </div></header>
+  <main class="wrap">
+    <div class="page-heading">
+      <div><h1>Đơn nào cần xử lý trước?</h1><p>Chọn một ca sau khi người giao hoàn tất điểm đầu tiên. Xem thời gian còn lại, đơn có nguy cơ trễ và thứ tự ghé được gợi ý.</p></div>
+      <label class="control">Ca minh họa <select id="scenario" disabled></select></label>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <div id="dashboard" hidden>
+      <section class="stats" aria-label="Tóm tắt ca">
+        <div><span>Giờ mô phỏng</span><strong id="checkpoint"></strong><p id="checkpoint-date"></p></div>
+        <div><span>Đơn đang chờ giao</span><strong id="pending"></strong><p id="location"></p></div>
+        <div><span>Đơn có nguy cơ hoặc đã trễ</span><strong id="at-risk"></strong><p>So với hạn giao giả lập</p></div>
+      </section>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="orders-title">
+          <div class="panel-head">
+            <div><h2 id="orders-title">Đơn đang chờ</h2><p id="model-note"></p></div>
+            <label class="control">Nguồn ETA
+              <select id="model"><option value="eta">Dự báo LightGBM</option><option value="baseline">Dự phòng từ lịch sử</option></select>
+            </label>
+          </div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Bảng đơn đang chờ">
+            <table><thead><tr><th scope="col">Đơn</th><th scope="col">ETA còn lại</th><th scope="col">Hạn giao</th><th scope="col">Rủi ro</th></tr></thead><tbody id="orders"></tbody></table>
+          </div>
+          <details class="help"><summary>Cách đọc kết quả</summary><p>Khi mô phỏng giao xong một đơn, đồng hồ tiến thêm đúng số phút ETA đang hiển thị của đơn đó. ETA các đơn còn lại được giảm theo thời gian đã trôi qua, với tối thiểu một phút mỗi đơn. Hạn giao được giả lập vì LaDe-D không có trường này.</p></details>
+        </section>
+        <aside class="panel sequence" aria-labelledby="sequence-title">
+          <div class="panel-head"><div><h2 id="sequence-title">Thứ tự ghé gợi ý</h2><p>Xếp theo ETA từ ngắn đến dài.</p></div></div>
+          <ol id="route"></ol>
+          <p class="route-empty" id="route-empty" hidden>Ca này không còn điểm nào cần ghé.</p>
+          <div class="decision">
+            <label class="control">Điểm ghé tiếp theo <select id="next-stop"></select></label>
+            <button id="approve" type="button">Xác nhận và mô phỏng giao xong</button>
+            <button class="reset" id="reset" type="button">Đặt lại ca</button>
+            <p class="notice" id="confirmation" role="status" hidden></p>
+          </div>
+        </aside>
+      </div>
+      <footer>
+        <p>Phát lại dự báo LaDe-D đã lưu. ETA thay đổi theo đồng hồ mô phỏng. Phần gợi ý thứ tự dùng ETA và chưa xét hành trình giữa các điểm.</p>
+        <p>Quyết định chỉ được ghi nhận trong phiên minh họa.</p>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>
